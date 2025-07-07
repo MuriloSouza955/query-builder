@@ -37,4 +37,27 @@ app.delete("/courses/:id", async (request: Request, response: Response) => {
   return response.status(204).send();
 });
 
+app.post("/modules", async (request: Request, response: Response) => {
+  const { name, course_id } = request.body;
+
+  await knex("courses_modules").insert({ name, course_id });
+
+  return response.status(201).json({ message: "Module created successfully!" });
+});
+
+app.get("/modules", async (request: Request, response: Response) => {
+  const modules = await knex("courses_modules").select();
+  return response.status(201).json(modules);
+});
+
+app.get(
+  "/courses/:id/modules",
+  async (request: Request, response: Response) => {
+    const courses = await knex("courses")
+      .select("courses.id AS course_id", "courses_modules.id AS module.id", "courses_modules.name AS module", "courses.name AS course")
+      .join("courses_modules", "courses.id", "courses_modules.course_id")
+    return response.json(courses);
+  }
+);
+
 app.listen(3333, () => console.log(`Server is running on port 3333`));
